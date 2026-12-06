@@ -1,5 +1,16 @@
 'use strict';
 const $=id=>document.getElementById(id), form=$('form'), canvas=$('signature'), ctx=canvas.getContext('2d');
+// The keyboard and browser bars can change the visible height independently of CSS units.
+const visibleViewport = window.visualViewport;
+if (visibleViewport) {
+  const fitViewport = () => {
+    if (visibleViewport.scale === 1) {
+      document.documentElement.style.setProperty('--visible-height', Math.floor(visibleViewport.height) + 'px');
+    }
+  };
+  fitViewport();
+  visibleViewport.addEventListener('resize', fitViewport);
+}
 const date=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
 const terms=form.elements.terms.value;
 const productionForm=$('productionForm');
@@ -58,7 +69,7 @@ $('footerLink').onclick = event => {
 };
 $('search').oninput=render;
 $('backup').onclick=async()=>{try{const all=await store('readonly',s=>s.getAll());download(new Blob([JSON.stringify({version:1,records:all},null,2)],{type:'application/json'}),'field-release-backup-'+date()+'.json')}catch(e){alert(e.message)}};
-async function readiness(){try{if(!('serviceWorker'in navigator))throw Error('Service worker unavailable');await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready; if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));await database;const c=await caches.open('kidconcept-field-release-v11');const ok=(await Promise.all(['./index.html','./style.css','./app.js','./pdf.js','./manifest.webmanifest','./icon-192.svg','./icon-512.svg'].map(a=>c.match(a)))).every(Boolean);$('offline').textContent=ok?'● Offline ready · stored on this device':'Offline setup incomplete';}catch(e){$('offline').textContent='Offline setup failed: '+e.message}}
+async function readiness(){try{if(!('serviceWorker'in navigator))throw Error('Service worker unavailable');await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready; if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));await database;const c=await caches.open('kidconcept-field-release-v12');const ok=(await Promise.all(['./index.html','./style.css','./app.js','./pdf.js','./manifest.webmanifest','./icon-192.svg','./icon-512.svg'].map(a=>c.match(a)))).every(Boolean);$('offline').textContent=ok?'● Offline ready · stored on this device':'Offline setup incomplete';}catch(e){$('offline').textContent='Offline setup failed: '+e.message}}
 updateSigningAvailability();if(!productionReady())settings();
 readiness();
 let installPrompt;

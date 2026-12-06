@@ -34,7 +34,27 @@ footer a { display: inline-block; padding: 6px 2px; }
 .record button { margin-top: 5px; }
 dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; }
 dt { font-weight: 650; } dd { margin: 0; overflow-wrap: anywhere; }
-@media (min-height: 420px) { main:has(#new:not([hidden])) { height: 100vh; height: 100dvh; } }
+/* Reserve the footer and system inset before dividing the rest between terms and ink. */
+main:has(#new:not([hidden])) {
+  display: grid;
+  grid-template-rows: minmax(min-content, 1fr) auto;
+  height: 100vh;
+  height: min(100dvh, var(--visible-height, 100dvh));
+  min-height: 0;
+  padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+}
+main:has(#new:not([hidden])) #new {
+  display: grid;
+  grid-template-rows: minmax(min-content, 1fr);
+}
+.signing textarea, .signing canvas { contain: size; }
+main:has(#new:not([hidden])) footer { margin-top: 0; }
+@media (display-mode: standalone) and (pointer: coarse) {
+  /* Allow room for mobile navigation bars even when their reported inset is zero. */
+  main:has(#new:not([hidden])) {
+    padding-bottom: calc(6px + max(48px, env(safe-area-inset-bottom, 0px)));
+  }
+}
 
 footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px; }
 footer a { margin-left: auto; }
