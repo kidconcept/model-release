@@ -8,6 +8,12 @@ I understand that the producer may edit the recordings and that I have no obliga
 
 I have read and understood this release, had an opportunity to ask questions, and consent to its terms voluntarily.</textarea><label class="check"><input type="checkbox" name="consent" required> I agree to the release and my electronic signature.</label>
 <div class="signatureHead"><h2>Signature</h2><button type="button" id="clear" class="secondary small">Clear</button></div><canvas id="signature" width="960" height="320" aria-label="Draw signature here"></canvas><button type="submit" id="save" disabled>Save signed release</button><p id="message" role="status"></p></form></section>
-<section id="confirmation" hidden><div class="panel"><h2>Release saved ✓</h2><p id="confirmedName"></p><dl id="confirmedProduction"></dl><p id="confirmedStatus" role="status"></p><button id="confirmedPDF">Export PDF</button> <a href="#new" id="nextRelease">Next participant</a></div></section>
+<section id="confirmation" aria-labelledby="thankYouTitle" hidden><div class="panel">
+<div class="thank-you">
+  <span class="thank-you-coral" aria-hidden="true">🪸</span>
+  <h2 id="thankYouTitle" tabindex="-1">Thank you for joining our documentary!</h2>
+  <p>Your release for <em>Hope for Corals</em> has been saved.</p>
+</div>
+<p id="confirmedName"></p><dl id="confirmedProduction"></dl><p id="confirmedStatus" role="status"></p><button id="confirmedPDF">Export PDF</button> <a href="#new" id="nextRelease">Next participant</a></div></section>
 <section id="saved" hidden><div class="panel"><h2>Saved forms</h2><button type="button" class="secondary" id="settingsTab">Production settings</button><p class="muted">Records stay on this device. Export each PDF to a secure location. Clearing browser data can erase records.</p><label>Search<input id="search" type="search" placeholder="Name or production"></label><button id="backup" class="secondary">Export all records (JSON)</button><div id="records"></div></div></section>
 <footer><button type="button" id="install" class="install-action">Install app</button><a id="footerLink" href="#saved">Saved forms</a><p id="installHelp" role="status" hidden></p></footer></main><script src="pdf.js"></script><script src="app.js"></script></body></html>
