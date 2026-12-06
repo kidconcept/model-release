@@ -1,7 +1,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; background: white; color: #182a25; font: 16px/1.4 system-ui, sans-serif; }
-main { margin: auto; max-width: 64rem; padding: 6px clamp(20px, 5vw, 40px) max(4px,env(safe-area-inset-bottom)); min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+body { margin: 0; background: white; color: #142841; font: 16px/1.4 system-ui, sans-serif; }
+main { margin: auto; max-width: 64rem; padding: max(16px, env(safe-area-inset-top)) clamp(20px, 5vw, 40px) max(4px,env(safe-area-inset-bottom)); min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
 section { min-width: 0; }
 #new { display: flex; flex-direction: column; flex: 1; }
 .signing { flex: 1; display: grid; gap: 4px; grid-template-rows: auto auto minmax(8rem, 3fr) auto auto minmax(6rem, 2fr) auto; }
@@ -9,27 +9,27 @@ section { min-width: 0; }
 #message:empty { display: none; }
 .identity { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 button, input, textarea { font: inherit; }
-input, textarea { display: block; width: 100%; min-width: 0; border: 1px solid #8a9c92; border-radius: 5px; padding: 7px 8px; color: inherit; background: white; }
-button { border: 0; border-radius: 6px; font-weight: 600; padding: 8px 12px; background: #183d36; color: white; cursor: pointer; }
-button:disabled { opacity: .5; }
-.secondary { color: #183d36; background: #e8eeea; }
+input, textarea { display: block; width: 100%; min-width: 0; border: 1px solid #899fb8; border-radius: 5px; padding: 7px 8px; color: inherit; background: white; }
+button { border: 0; border-radius: 6px; font-weight: 600; padding: 8px 12px; background: #1856a2; color: white; cursor: pointer; }
+button:disabled { background: #dbe5f1; color: #546880; cursor: default; }
+.secondary { color: #1856a2; background: #e8f1fc; }
 .signing label, .signatureHead h2 { margin: 0; font-size: 14px; font-weight: 600; }
 .signing textarea, #signature { height: 100%; width: 100%; min-height: 0; }
 .signing textarea { resize: none; overflow: auto; line-height: 1.45; }
 .signatureHead { display: flex; align-items: center; justify-content: space-between; }
 .small { padding: 4px 10px; font-size: 12px; }
-.signing .check { display: flex; align-items: center; gap: 8px; padding: 3px 0; font-weight: 400; }
-.check input { width: 20px; height: 20px; flex: none; accent-color: #183d36; }
-#signature { display: block; border: 1px solid #8a9c92; border-radius: 5px; touch-action: none; }
+.signing .check { min-height: 44px; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 3px 0; font-weight: 400; }
+.check input { width: 30px; height: 30px; flex: none; accent-color: #1856a2; }
+#signature { display: block; border: 1px solid #899fb8; border-radius: 5px; touch-action: none; }
 footer { text-align: right; font-size: 12px; margin-top: auto; }
-a { color: #36594b; }
+a { color: #184e90; }
 footer a { display: inline-block; padding: 6px 2px; }
-:focus-visible { outline: 2px solid #946d2a; outline-offset: 2px; }
+:focus-visible { outline: 2px solid #1668c7; outline-offset: 2px; }
 .panel { max-width: 42rem; margin: 12px auto; }
 .panel h2 { margin: 0 0 8px; font-size: 19px; }
 .panel label { display: block; margin: 10px 0; }
-.muted, #message { color: #526459; font-size: 13px; }
-.record { padding: 14px 0; border-bottom: 1px solid #dce4dc; overflow-wrap: anywhere; }
+.muted, #message { color: #4c607a; font-size: 13px; }
+.record { padding: 14px 0; border-bottom: 1px solid #dce6f2; overflow-wrap: anywhere; }
 .record button { margin-top: 5px; }
 dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; }
 dt { font-weight: 650; } dd { margin: 0; overflow-wrap: anywhere; }
