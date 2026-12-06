@@ -6,10 +6,13 @@ const productionForm=$('productionForm');
 let production={}, lastRelease=null;
 try{production=JSON.parse(localStorage.getItem('kidconcept-production-v2')||'{}')}catch(e){}
 function productionReady(){return ['production','producer','location'].every(k=>typeof production[k]==='string'&&production[k].trim())}
-function showProduction(){const p=$('productionReview');p.textContent=productionReady()?[production.production,production.producer,production.location,production.date||date()].join(' · '):'Production settings are incomplete.';$('productionNotice').hidden=productionReady();$('save').disabled=!productionReady()}
-$('showProduction').onclick=()=>{$('productionReview').hidden=!$('productionReview').hidden;showProduction()};
+function updateSigningAvailability() {
+  const ready = productionReady();
+  $('productionNotice').hidden = ready;
+  $('save').disabled = !ready;
+}
 function settings(){for(const k of ['production','producer','location','date'])productionForm.elements[k].value=production[k]||'';view('settings')}
-productionForm.onsubmit=e=>{e.preventDefault();const next=Object.fromEntries(new FormData(productionForm));try{localStorage.setItem('kidconcept-production-v2',JSON.stringify(next));production=next;clearSignature();form.elements.consent.checked=false;showProduction();view('new')}catch(e){alert('Could not save settings: '+e.message)}};
+productionForm.onsubmit=e=>{e.preventDefault();const next=Object.fromEntries(new FormData(productionForm));try{localStorage.setItem('kidconcept-production-v2',JSON.stringify(next));production=next;clearSignature();form.elements.consent.checked=false;updateSigningAvailability();view('new')}catch(e){alert('Could not save settings: '+e.message)}};
 $('settingsTab').onclick=settings;
 const database=new Promise((resolve,reject)=>{const r=indexedDB.open('kidconcept-field-release',1);r.onupgradeneeded=()=>r.result.createObjectStore('releases',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
 async function store(mode, action){const db=await database;return new Promise((resolve,reject)=>{const tx=db.transaction('releases',mode),r=action(tx.objectStore('releases'));tx.oncomplete=()=>resolve(r.result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})}
@@ -20,7 +23,7 @@ canvas.addEventListener('pointerdown',e=>{if(active!==null)return;active=e.point
 canvas.addEventListener('pointermove',e=>{if(e.pointerId!==active)return;const p=point(e);ctx.strokeStyle='#142720';ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(...last);ctx.lineTo(...p);ctx.stroke();if(Math.hypot(p[0]-last[0],p[1]-last[1])>1)signed=true;last=p});
 for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,e=>{if(e.pointerId===active)active=null});
 $('clear').onclick=clearSignature;
-form.addEventListener('input',e=>{if(e.target.name!=='consent'&&e.target.name!=='adult'){if(signed){clearSignature();$('message').textContent='Form changed. Please confirm consent and sign again.'}form.elements.consent.checked=false}else if(signed){clearSignature()}});
+form.addEventListener('input',e=>{if(e.target.name!=='consent'){if(signed){clearSignature();$('message').textContent='Form changed. Please confirm consent and sign again.'}form.elements.consent.checked=false}else if(signed){clearSignature()}});
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 async function pdf(r){download(await releasePDF(r),'release-'+r.participant.replace(/[^\p{L}\p{N}-]+/gu,'-').slice(0,60)+'-'+r.id+'.pdf')}
 function report(e){$('message').textContent='Operation failed: '+e.message}
@@ -30,10 +33,10 @@ $('nextRelease').onclick=()=>view('new');
 let records=[];
 async function refresh(){records=(await store('readonly',s=>s.getAll())).sort((a,b)=>b.signedAt.localeCompare(a.signedAt));render()}
 function render(){const target=$('records');target.replaceChildren();const q=$('search').value.toLowerCase().trim(), filtered=records.filter(r=>(r.participant+' '+r.production).toLowerCase().includes(q));if(!filtered.length)target.textContent='No matching releases.';for(const r of filtered){const box=document.createElement('article');box.className='record';const h=document.createElement('strong');h.textContent=r.participant;const p=document.createElement('div');p.textContent=r.production+' · '+r.date;const b=document.createElement('button');b.textContent='Export PDF';b.onclick=()=>pdf(r).catch(e=>alert(e.message));box.append(h,p,b);target.append(box)}}
-function view(name){for(const id of ['new','saved','settings','confirmation'])$(id).hidden=id!==name;$('newTab').setAttribute('aria-pressed',String(name==='new'));$('savedTab').setAttribute('aria-pressed',String(name==='saved'));if(name==='saved')refresh().catch(e=>{$('records').textContent=e.message});if(name==='new')showProduction();window.scrollTo(0,0)}
+function view(name){for(const id of ['new','saved','settings','confirmation'])$(id).hidden=id!==name;$('newTab').setAttribute('aria-pressed',String(name==='new'));$('savedTab').setAttribute('aria-pressed',String(name==='saved'));if(name==='saved')refresh().catch(e=>{$('records').textContent=e.message});if(name==='new')updateSigningAvailability();window.scrollTo(0,0)}
 $('newTab').onclick=()=>productionReady()?view('new'):settings();$('savedTab').onclick=()=>view('saved');$('search').oninput=render;
 $('backup').onclick=async()=>{try{const all=await store('readonly',s=>s.getAll());download(new Blob([JSON.stringify({version:1,records:all},null,2)],{type:'application/json'}),'field-release-backup-'+date()+'.json')}catch(e){alert(e.message)}};
-async function readiness(){try{if(!('serviceWorker'in navigator))throw Error('Service worker unavailable');await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready; if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));await database;const c=await caches.open('kidconcept-field-release-v2');const ok=(await Promise.all(['./index.html','./style.css','./app.js','./pdf.js','./manifest.webmanifest','./icon-192.svg','./icon-512.svg'].map(a=>c.match(a)))).every(Boolean);$('offline').textContent=ok?'● Offline ready · stored on this device':'Offline setup incomplete';}catch(e){$('offline').textContent='Offline setup failed: '+e.message}}
-showProduction();if(!productionReady())settings();
+async function readiness(){try{if(!('serviceWorker'in navigator))throw Error('Service worker unavailable');await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready; if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));await database;const c=await caches.open('kidconcept-field-release-v3');const ok=(await Promise.all(['./index.html','./style.css','./app.js','./pdf.js','./manifest.webmanifest','./icon-192.svg','./icon-512.svg'].map(a=>c.match(a)))).every(Boolean);$('offline').textContent=ok?'● Offline ready · stored on this device':'Offline setup incomplete';}catch(e){$('offline').textContent='Offline setup failed: '+e.message}}
+updateSigningAvailability();if(!productionReady())settings();
 readiness();
 let promptEvent;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;$('install').hidden=false});$('install').onclick=async()=>{if(promptEvent){await promptEvent.prompt();promptEvent=null;$('install').hidden=true}};window.addEventListener('appinstalled',()=>{$('install').hidden=true});

@@ -8,7 +8,10 @@ async function releasePDF(r){
  page();paragraph('Documentary appearance release',38,true);
  for(const [k,v] of Object.entries({'Production':r.production,'Producer / rights holder':r.producer,'Participant':r.participant,'Contact':r.contact||'Not provided','Filming location':r.location,'Date':r.date,'Record ID':r.id,'Signed at (UTC)':r.signedAt}))paragraph(k+': '+v,25);
  paragraph('Release terms',32,true);paragraph(r.terms);
- paragraph('Participant confirms age 18 or older and agrees to the release and electronic signature.',26);
+ const consentText = r.adult === 'on'
+   ? 'Participant confirms age 18 or older and agrees to the release and electronic signature.'
+   : 'Participant agrees to the release and electronic signature.';
+ paragraph(consentText, 26);
  if(y+330>H-130)page();line('Participant signature',30,true);
  const img=new Image();img.src=r.signature;await img.decode();g.drawImage(img,M,y,960,320);
  for(let i=0;i<pages.length;i++){const a=pages[i].getContext('2d');a.fillStyle='#52645c';a.font='22px sans-serif';a.fillText(r.id+'  |  Page '+(i+1)+' of '+pages.length,M,H-65)}
