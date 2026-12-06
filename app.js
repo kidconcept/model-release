@@ -53,7 +53,31 @@ $('footerLink').onclick = event => {
 };
 $('search').oninput=render;
 $('backup').onclick=async()=>{try{const all=await store('readonly',s=>s.getAll());download(new Blob([JSON.stringify({version:1,records:all},null,2)],{type:'application/json'}),'field-release-backup-'+date()+'.json')}catch(e){alert(e.message)}};
-async function readiness(){try{if(!('serviceWorker'in navigator))throw Error('Service worker unavailable');await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready; if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));await database;const c=await caches.open('kidconcept-field-release-v5');const ok=(await Promise.all(['./index.html','./style.css','./app.js','./pdf.js','./manifest.webmanifest','./icon-192.svg','./icon-512.svg'].map(a=>c.match(a)))).every(Boolean);$('offline').textContent=ok?'● Offline ready · stored on this device':'Offline setup incomplete';}catch(e){$('offline').textContent='Offline setup failed: '+e.message}}
+async function readiness(){try{if(!('serviceWorker'in navigator))throw Error('Service worker unavailable');await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready; if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));await database;const c=await caches.open('kidconcept-field-release-v6');const ok=(await Promise.all(['./index.html','./style.css','./app.js','./pdf.js','./manifest.webmanifest','./icon-192.svg','./icon-512.svg'].map(a=>c.match(a)))).every(Boolean);$('offline').textContent=ok?'● Offline ready · stored on this device':'Offline setup incomplete';}catch(e){$('offline').textContent='Offline setup failed: '+e.message}}
 updateSigningAvailability();if(!productionReady())settings();
 readiness();
-let promptEvent;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;$('install').hidden=false});$('install').onclick=async()=>{if(promptEvent){await promptEvent.prompt();promptEvent=null;$('install').hidden=true}};window.addEventListener('appinstalled',()=>{$('install').hidden=true});
+let installPrompt;
+const installButton = $('install');
+const installHelp = $('installHelp');
+installButton.hidden = window.matchMedia('(display-mode: standalone)').matches;
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  installPrompt = event;
+  installHelp.hidden = true;
+});
+installButton.onclick = async () => {
+  if (installPrompt) {
+    const prompt = installPrompt;
+    installPrompt = null;
+    try {
+      await prompt.prompt();
+      return;
+    } catch { /* The browser menu also provides installation. */ }
+  }
+  installHelp.textContent = 'In Android Chrome, open ⋮ and choose Add to Home screen or Install app.';
+  installHelp.hidden = false;
+};
+window.addEventListener('appinstalled', () => {
+  installButton.hidden = true;
+  installHelp.hidden = true;
+});

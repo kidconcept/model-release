@@ -34,3 +34,8 @@ footer a { display: inline-block; padding: 6px 2px; }
 dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; }
 dt { font-weight: 650; } dd { margin: 0; overflow-wrap: anywhere; }
 @media (min-height: 420px) { main:has(#new:not([hidden])) { height: 100vh; height: 100dvh; } }
+
+footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px; }
+footer a { margin-left: auto; }
+.install-action { font-size: 13px; padding: 5px 10px; }
+#installHelp { flex-basis: 100%; text-align: left; margin: 2px 0; }
