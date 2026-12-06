@@ -14,7 +14,7 @@ input, textarea { display: block; width: 100%; min-width: 0; border: 1px solid #
 button { border: 0; border-radius: 6px; font-weight: 600; padding: 8px 12px; background: #1856a2; color: white; cursor: pointer; }
 button:disabled { background: #dbe5f1; color: #546880; cursor: default; }
 .secondary { color: #1856a2; background: #e8f1fc; }
-.signing label, .signatureHead h2 { margin: 0; font-size: 18px; font-weight: 600; }
+.signing label, .signing h2 { margin: 0; font-size: 18px; font-weight: 600; }
 .signing textarea, #signature { height: 100%; width: 100%; min-height: 0; }
 .signing textarea { resize: none; overflow: auto; line-height: 1.45; }
 .signatureHead { display: flex; align-items: center; justify-content: space-between; }
