@@ -1,3 +1,37 @@
-*{box-sizing:border-box}body{margin:0;background:#f0f3ef;color:#182a25;font:16px/1.5 system-ui,sans-serif}header{background:#183d36;color:white;padding:25px max(20px,calc((100% - 660px)/2));}h1{font-size:36px;line-height:1.1;margin:12px 0}.brand{font-size:11px;letter-spacing:2px;font-weight:700}header p{font-size:14px;margin:0}main{max-width:700px;margin:auto;padding:18px 16px 35px}nav{display:flex;gap:8px;margin-bottom:18px}nav button{flex:1}button{font:inherit;font-weight:650;border:0;background:#183d36;color:white;border-radius:9px;padding:13px 17px;cursor:pointer;min-height:46px}button:disabled{opacity:.5}button[aria-pressed=false],button.secondary{background:#e4ebe5;color:#183d36}nav button[aria-pressed=true]{background:#183d36;color:white}.panel{background:white;border:1px solid #dce4dc;border-radius:14px;padding:20px;margin-bottom:14px}h2{font-size:17px;margin:0 0 16px}label{display:block;font-size:14px;font-weight:600;margin:12px 0}input,textarea{display:block;width:100%;min-width:0;font:inherit;font-size:16px;border:1px solid #aabbb2;border-radius:8px;padding:11px;margin-top:6px;background:#fff;color:#182a25}textarea{resize:vertical}.check{display:flex;align-items:flex-start;gap:10px;font-weight:400}.check input{width:22px;height:22px;flex:none;margin:0;accent-color:#183d36}canvas{display:block;width:100%;height:auto;background:white;border:1px dashed #84978f;border-radius:8px;touch-action:none;margin:12px 0}#save{width:100%}.muted,footer{color:#53665c;font-size:13px}.record{padding:16px 0;border-bottom:1px solid #dce4dc;overflow-wrap:anywhere}.record button{margin:8px 6px 0 0}#message{white-space:pre-wrap}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #bd8d38;outline-offset:2px}[hidden]{display:none!important}#install{margin-top:10px;background:white;color:#183d36}
-
-header{padding:8px max(12px,calc((100% - 660px)/2))}header h1{font-size:21px;margin:0}.top{display:flex;align-items:center;justify-content:space-between;gap:8px}header p{font-size:11px}header button{min-height:30px;padding:4px 10px;font-size:13px}main{padding:8px 10px 12px}nav{margin-bottom:7px;gap:6px}nav button{min-height:34px;padding:5px 8px;font-size:14px}.panel{padding:12px;margin-bottom:6px}.compact{padding:10px}.compact h2{font-size:14px;margin:6px 0 3px}.compact input:not([type=checkbox]){margin:4px 0;padding:6px 9px;height:36px}.compact textarea{margin:3px 0;padding:6px 8px;height:85px;font-size:14px;line-height:1.3;resize:vertical}.compact .check{font-size:13px;line-height:1.3;margin:6px 0;gap:7px;align-items:center}.compact .check input{width:19px;height:19px}.termsHint{font-size:11px;margin:0}.signatureHead{display:flex;justify-content:space-between;align-items:center}.small{min-height:28px;padding:3px 9px;font-size:12px}.compact canvas{height:90px;width:100%;margin:4px 0 7px}.compact #save{padding:8px;min-height:38px;font-size:14px}#message:empty{display:none}#message{margin:4px 0;font-size:12px}footer{font-size:10px}dl{display:grid;grid-template-columns:auto 1fr;gap:8px 12px}dt{font-weight:650}dd{margin:0;overflow-wrap:anywhere}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: white; color: #182a25; font: 16px/1.4 system-ui, sans-serif; }
+main { margin: auto; max-width: 64rem; padding: 6px 8px max(4px,env(safe-area-inset-bottom)); min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+section { min-width: 0; }
+#new { display: flex; flex-direction: column; flex: 1; }
+.signing { flex: 1; display: grid; gap: 4px; grid-template-rows: auto auto minmax(8rem, 3fr) auto auto minmax(6rem, 2fr) auto; }
+#productionNotice, #message { grid-column: 1; margin: 0; }
+#message:empty { display: none; }
+.identity { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+button, input, textarea { font: inherit; }
+input, textarea { display: block; width: 100%; min-width: 0; border: 1px solid #8a9c92; border-radius: 5px; padding: 7px 8px; color: inherit; background: white; }
+button { border: 0; border-radius: 6px; font-weight: 600; padding: 8px 12px; background: #183d36; color: white; cursor: pointer; }
+button:disabled { opacity: .5; }
+.secondary { color: #183d36; background: #e8eeea; }
+.signing label, .signatureHead h2 { margin: 0; font-size: 14px; font-weight: 600; }
+.signing textarea, #signature { height: 100%; width: 100%; min-height: 0; }
+.signing textarea { resize: none; overflow: auto; line-height: 1.45; }
+.signatureHead { display: flex; align-items: center; justify-content: space-between; }
+.small { padding: 4px 10px; font-size: 12px; }
+.signing .check { display: flex; align-items: center; gap: 8px; padding: 3px 0; font-weight: 400; }
+.check input { width: 20px; height: 20px; flex: none; accent-color: #183d36; }
+#signature { display: block; border: 1px solid #8a9c92; border-radius: 5px; touch-action: none; }
+footer { text-align: right; font-size: 12px; margin-top: auto; }
+a { color: #36594b; }
+footer a { display: inline-block; padding: 6px 2px; }
+:focus-visible { outline: 2px solid #946d2a; outline-offset: 2px; }
+.panel { max-width: 42rem; margin: 12px auto; }
+.panel h2 { margin: 0 0 8px; font-size: 19px; }
+.panel label { display: block; margin: 10px 0; }
+.muted, #message { color: #526459; font-size: 13px; }
+.record { padding: 14px 0; border-bottom: 1px solid #dce4dc; overflow-wrap: anywhere; }
+.record button { margin-top: 5px; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; }
+dt { font-weight: 650; } dd { margin: 0; overflow-wrap: anywhere; }
+@media (min-height: 420px) { main:has(#new:not([hidden])) { height: 100vh; height: 100dvh; } }
+@media (max-width: 355px) { .identity { grid-template-columns: 1fr; } }
