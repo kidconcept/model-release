@@ -31,7 +31,10 @@ footer a { display: inline-block; padding: 6px 2px; }
 .panel label { display: block; margin: 10px 0; }
 .muted, #message { color: #4c607a; font-size: 13px; }
 .record { padding: 14px 0; border-bottom: 1px solid #dce6f2; overflow-wrap: anywhere; }
-.record button { margin-top: 5px; }
+.record { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.record-details { min-width: 0; }
+.delete-record { flex-shrink: 0; background: #fbe8e8; color: #9c2525; }
+.delete-record:disabled { opacity: .6; }
 dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; }
 dt { font-weight: 650; } dd { margin: 0; overflow-wrap: anywhere; }
 /* Reserve the footer and system inset before dividing the rest between terms and ink. */

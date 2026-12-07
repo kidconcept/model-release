@@ -61,9 +61,43 @@ $('nextRelease').onclick = event => { event.preventDefault(); openForm(); };
 let records=[];
 let exportingAll = false;
 async function refresh(){records=(await store('readonly',s=>s.getAll())).sort((a,b)=>b.signedAt.localeCompare(a.signedAt));render()}
-function render(){const target=$('records');target.replaceChildren();$('exportAllPDF').disabled = exportingAll || records.length === 0;
-if (!records.length) target.textContent = 'No saved forms yet.';
-for (const r of records){const box=document.createElement('article');box.className='record';const h=document.createElement('strong');h.textContent=r.participant;const p=document.createElement('div');p.textContent=r.production+' · '+r.date;const b=document.createElement('button');b.textContent='Export PDF';b.onclick=()=>pdf(r).catch(e=>alert(e.message));box.append(h,p,b);target.append(box)}}
+function render() {
+  const target = $('records');
+  target.replaceChildren();
+  $('exportAllPDF').disabled = exportingAll || records.length === 0;
+  if (!records.length) target.textContent = 'No saved forms yet.';
+  for (const record of records) {
+    const row = document.createElement('article');
+    row.className = 'record';
+    const details = document.createElement('div');
+    details.className = 'record-details';
+    const name = document.createElement('strong');
+    name.textContent = record.participant;
+    const summary = document.createElement('div');
+    summary.textContent = record.production + ' · ' + record.date;
+    details.append(name, summary);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'delete-record';
+    button.textContent = 'Delete';
+    button.setAttribute('aria-label', 'Delete release for ' + record.participant);
+    button.onclick = async () => {
+      if (!confirm('Permanently delete the signed release for ' + record.participant + '? This cannot be undone.')) return;
+      button.disabled = true;
+      try {
+        await store('readwrite', releases => releases.delete(record.id));
+        records = records.filter(saved => saved.id !== record.id);
+        if (lastRelease?.id === record.id) lastRelease = null;
+        render();
+      } catch (error) {
+        button.disabled = false;
+        alert('Could not delete the release: ' + error.message);
+      }
+    };
+    row.append(details, button);
+    target.append(row);
+  }
+}
 function view(name){for(const id of ['new','saved','settings','confirmation'])$(id).hidden=id!==name;const link=$('footerLink');link.textContent=name==='saved'?'Back to form':'Saved forms';link.href=name==='saved'?'#new':'#saved';if(name==='saved')refresh().catch(e=>{$('records').textContent=e.message});if(name==='new')updateSigningAvailability();window.scrollTo(0,0)}
 function openForm() { productionReady() ? view('new') : settings(); }
 $('footerLink').onclick = event => {
@@ -90,7 +124,7 @@ $('exportAllPDF').onclick = async () => {
   }
 };
 $('backup').onclick=async()=>{try{const all=await store('readonly',s=>s.getAll());download(new Blob([JSON.stringify({version:1,records:all},null,2)],{type:'application/json'}),'field-release-backup-'+date()+'.json')}catch(e){alert(e.message)}};
-async function readiness(){try{if(!('serviceWorker'in navigator))throw Error('Service worker unavailable');await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready; if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));await database;const c=await caches.open('kidconcept-field-release-v15');const ok=(await Promise.all(['./index.html','./style.css','./app.js','./pdf.js','./manifest.webmanifest','./icon-192.svg','./icon-512.svg'].map(a=>c.match(a)))).every(Boolean);$('offline').textContent=ok?'● Offline ready · stored on this device':'Offline setup incomplete';}catch(e){$('offline').textContent='Offline setup failed: '+e.message}}
+async function readiness(){try{if(!('serviceWorker'in navigator))throw Error('Service worker unavailable');await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready; if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));await database;const c=await caches.open('kidconcept-field-release-v16');const ok=(await Promise.all(['./index.html','./style.css','./app.js','./pdf.js','./manifest.webmanifest','./icon-192.svg','./icon-512.svg'].map(a=>c.match(a)))).every(Boolean);$('offline').textContent=ok?'● Offline ready · stored on this device':'Offline setup incomplete';}catch(e){$('offline').textContent='Offline setup failed: '+e.message}}
 updateSigningAvailability();if(!productionReady())settings();
 readiness();
 let installPrompt;
