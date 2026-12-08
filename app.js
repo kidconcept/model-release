@@ -14,7 +14,7 @@ if (visibleViewport) {
 const date=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
 const terms=form.elements.terms.value;
 const productionForm=$('productionForm');
-let production={}, lastRelease=null;
+let production={};
 try{production=JSON.parse(localStorage.getItem('kidconcept-production-v2')||'{}')}catch(e){}
 function productionReady(){return ['production','producer','location'].every(k=>typeof production[k]==='string'&&production[k].trim())}
 let saving = false;
@@ -53,18 +53,16 @@ for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.add
 $('clear').onclick=clearSignature;
 form.addEventListener('input',e=>{if(e.target.name!=='consent'){if(signed){clearSignature();$('message').textContent='Form changed. Please confirm consent and sign again.'}form.elements.consent.checked=false}updateSigningAvailability()});
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
-async function pdf(r){download(await releasePDF(r),'release-'+r.participant.replace(/[^\p{L}\p{N}-]+/gu,'-').slice(0,60)+'-'+r.id+'.pdf')}
 function report(e){$('message').textContent='Operation failed: '+e.message}
-form.onsubmit=async e=>{e.preventDefault();if(!productionReady()){settings();return}if(!canSaveRelease())return;saving=true;updateSigningAvailability();try{const r={...production,date:production.date||date(),...Object.fromEntries(new FormData(form)),id:crypto.randomUUID(),signedAt:new Date().toISOString(),signature:signatureImage()};await store('readwrite',s=>s.add(r));lastRelease=r;const retainedTerms=r.terms;form.reset();form.elements.terms.value=retainedTerms;clearSignature();$('message').textContent='';$('confirmedName').textContent=r.participant;const dl=$('confirmedProduction');dl.replaceChildren();for(const [key,value] of Object.entries({'Documentary':r.production,'Producer':r.producer,'Location':r.location,'Date':r.date})){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=key;dd.textContent=value;dl.append(dt,dd)}view('confirmation');$('thankYouTitle').focus({preventScroll:true});$('confirmedStatus').textContent='';}catch(e){report(e)}finally{saving=false;updateSigningAvailability()}};
-$('confirmedPDF').onclick=()=>{if(lastRelease)pdf(lastRelease).catch(e=>alert(e.message))};
+form.onsubmit=async e=>{e.preventDefault();if(!productionReady()){settings();return}if(!canSaveRelease())return;saving=true;updateSigningAvailability();try{const r={...production,date:production.date||date(),...Object.fromEntries(new FormData(form)),id:crypto.randomUUID(),signedAt:new Date().toISOString(),signature:signatureImage()};await store('readwrite',s=>s.add(r));const retainedTerms=r.terms;form.reset();form.elements.terms.value=retainedTerms;clearSignature();$('message').textContent='';$('confirmedName').textContent=r.participant;const dl=$('confirmedProduction');dl.replaceChildren();for(const [key,value] of Object.entries({'Documentary':r.production,'Producer':r.producer,'Location':r.location,'Date':r.date})){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=key;dd.textContent=value;dl.append(dt,dd)}view('confirmation');$('thankYouTitle').focus({preventScroll:true});$('confirmedStatus').textContent='';}catch(e){report(e)}finally{saving=false;updateSigningAvailability()}};
 $('nextRelease').onclick = event => { event.preventDefault(); openForm(); };
 let records=[];
-let exportingAll = false;
+let exportingContacts = false;
 async function refresh(){records=(await store('readonly',s=>s.getAll())).sort((a,b)=>b.signedAt.localeCompare(a.signedAt));render()}
 function render() {
   const target = $('records');
   target.replaceChildren();
-  $('exportAllPDF').disabled = exportingAll || records.length === 0;
+  $('exportContacts').disabled = exportingContacts || records.length === 0;
   if (!records.length) target.textContent = 'No saved forms yet.';
   for (const record of records) {
     const row = document.createElement('article');
@@ -75,7 +73,9 @@ function render() {
     name.textContent = record.participant;
     const summary = document.createElement('div');
     summary.textContent = record.production + ' · ' + record.date;
-    details.append(name, summary);
+    const contact = document.createElement('div');
+    contact.textContent = 'Contact: ' + (record.contact || 'Not provided');
+    details.append(name, contact, summary);
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'delete-record';
@@ -87,7 +87,6 @@ function render() {
       try {
         await store('readwrite', releases => releases.delete(record.id));
         records = records.filter(saved => saved.id !== record.id);
-        if (lastRelease?.id === record.id) lastRelease = null;
         render();
       } catch (error) {
         button.disabled = false;
@@ -98,33 +97,62 @@ function render() {
     target.append(row);
   }
 }
-function view(name){for(const id of ['new','saved','settings','confirmation'])$(id).hidden=id!==name;const link=$('footerLink');link.textContent=name==='saved'?'Back to form':'Saved forms';link.href=name==='saved'?'#new':'#saved';if(name==='saved')refresh().catch(e=>{$('records').textContent=e.message});if(name==='new')updateSigningAvailability();window.scrollTo(0,0)}
+function view(name){for(const id of ['new','saved','settings','confirmation'])$(id).hidden=id!==name;const link=$('footerLink');link.textContent=name==='saved'?'Back to form':'Saved forms';link.href=name==='saved'?'#new':'#saved';if(name==='saved'){$('exportStatus').textContent='';$('exportContacts').disabled=true;refresh().catch(e=>{$('records').textContent=e.message})}if(name==='new')updateSigningAvailability();window.scrollTo(0,0)}
 function openForm() { productionReady() ? view('new') : settings(); }
 $('footerLink').onclick = event => {
   event.preventDefault();
   if ($('saved').hidden) view('saved');
   else openForm();
 };
-$('exportAllPDF').onclick = async () => {
-  if (exportingAll || !records.length) return;
-  const button = $('exportAllPDF');
-  const snapshot = records.slice();
-  exportingAll = true;
-  button.disabled = true;
-  button.textContent = 'Preparing PDF…';
+// The contact field accepts phone numbers too. Only email addresses belong in the export.
+function contactsText(entries) {
+  const clean = value => String(value ?? '').trim().replace(/[\t\r\n]+/g, ' ');
+  return entries.map(record => {
+    const emails = String(record.contact ?? '').match(/[^\s<>,;:()@]+@[^\s<>,;:()@]+\.[a-z0-9-]+/gi) || [];
+    return [clean(record.participant), emails.join('; ')].join('\t');
+  }).join('\n');
+}
+async function copyContacts(text) {
+  if (navigator.clipboard?.writeText) {
+    try { await navigator.clipboard.writeText(text); return true; } catch { /* Try the fallback. */ }
+  }
+  const field = document.createElement('textarea');
+  field.value = text;
+  field.readOnly = true;
+  field.style.position = 'fixed';
+  field.style.opacity = '0';
+  document.body.append(field);
   try {
-    const document = await releasesPDF(snapshot);
-    download(document, 'field-releases-' + date() + '.pdf');
+    field.select();
+    return document.execCommand('copy');
+  } catch { return false; }
+  finally { field.remove(); }
+}
+$('exportContacts').onclick = async () => {
+  if (exportingContacts || !records.length) return;
+  const button = $('exportContacts');
+  const status = $('exportStatus');
+  const snapshot = records.slice();
+  exportingContacts = true;
+  button.disabled = true;
+  status.textContent = '';
+  try {
+    const text = contactsText(snapshot);
+    if (await copyContacts(text)) {
+      status.textContent = 'Copied ' + snapshot.length + ' contact' + (snapshot.length === 1 ? '' : 's') + ' to clipboard.';
+    } else {
+      status.textContent = 'Clipboard unavailable. Select and copy the contact list manually.';
+      window.prompt('Copy names and emails:', text);
+    }
   } catch (error) {
-    alert('Could not export the saved forms: ' + error.message);
+    status.textContent = 'Could not copy contacts: ' + error.message;
   } finally {
-    exportingAll = false;
+    exportingContacts = false;
     button.disabled = !records.length;
-    button.textContent = 'Export all (PDF)';
   }
 };
 $('backup').onclick=async()=>{try{const all=await store('readonly',s=>s.getAll());download(new Blob([JSON.stringify({version:1,records:all},null,2)],{type:'application/json'}),'field-release-backup-'+date()+'.json')}catch(e){alert(e.message)}};
-async function readiness(){try{if(!('serviceWorker'in navigator))throw Error('Service worker unavailable');await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready; if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));await database;const c=await caches.open('kidconcept-field-release-v16');const ok=(await Promise.all(['./index.html','./style.css','./app.js','./pdf.js','./manifest.webmanifest','./icon-192.svg','./icon-512.svg'].map(a=>c.match(a)))).every(Boolean);$('offline').textContent=ok?'● Offline ready · stored on this device':'Offline setup incomplete';}catch(e){$('offline').textContent='Offline setup failed: '+e.message}}
+async function readiness(){try{if(!('serviceWorker'in navigator))throw Error('Service worker unavailable');await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready; if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));await database;const c=await caches.open('kidconcept-field-release-v17');const ok=(await Promise.all(['./index.html','./style.css','./app.js','./pdf.js','./manifest.webmanifest','./icon-192.svg','./icon-512.svg'].map(a=>c.match(a)))).every(Boolean);$('offline').textContent=ok?'● Offline ready · stored on this device':'Offline setup incomplete';}catch(e){$('offline').textContent='Offline setup failed: '+e.message}}
 updateSigningAvailability();if(!productionReady())settings();
 readiness();
 let installPrompt;
