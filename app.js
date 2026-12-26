@@ -62,7 +62,7 @@ async function refresh(){records=(await store('readonly',s=>s.getAll())).sort((a
 function render() {
   const target = $('records');
   target.replaceChildren();
-  $('exportContacts').disabled = exportingContacts || records.length === 0;
+  $('exportTimes').disabled = $('exportContacts').disabled = exportingContacts || records.length === 0;
   if (!records.length) target.textContent = 'No saved forms yet.';
   for (const record of records) {
     const row = document.createElement('article');
@@ -97,7 +97,7 @@ function render() {
     target.append(row);
   }
 }
-function view(name){for(const id of ['new','saved','settings','confirmation'])$(id).hidden=id!==name;const link=$('footerLink');link.textContent=name==='saved'?'Back to form':'Saved forms';link.href=name==='saved'?'#new':'#saved';if(name==='saved'){$('exportStatus').textContent='';$('exportContacts').disabled=true;refresh().catch(e=>{$('records').textContent=e.message})}if(name==='new')updateSigningAvailability();window.scrollTo(0,0)}
+function view(name){for(const id of ['new','saved','settings','confirmation'])$(id).hidden=id!==name;const link=$('footerLink');link.textContent=name==='saved'?'Back to form':'Saved forms';link.href=name==='saved'?'#new':'#saved';if(name==='saved'){$('exportStatus').textContent='';$('exportTimes').disabled=$('exportContacts').disabled=true;refresh().catch(e=>{$('records').textContent=e.message})}if(name==='new')updateSigningAvailability();window.scrollTo(0,0)}
 function openForm() { productionReady() ? view('new') : settings(); }
 $('footerLink').onclick = event => {
   event.preventDefault();
@@ -105,9 +105,10 @@ $('footerLink').onclick = event => {
   else openForm();
 };
 // The contact field accepts phone numbers too. Only email addresses belong in the export.
-function contactsText(entries) {
+function contactsText(entries, withTimes = false) {
   const clean = value => String(value ?? '').trim().replace(/[\t\r\n]+/g, ' ');
   return entries.map(record => {
+    if (withTimes) return [clean(record.participant), clean(record.signedAt)].join('\t');
     const emails = String(record.contact ?? '').match(/[^\s<>,;:()@]+@[^\s<>,;:()@]+\.[a-z0-9-]+/gi) || [];
     return [clean(record.participant), emails.join('; ')].join('\t');
   }).join('\n');
@@ -128,31 +129,34 @@ async function copyContacts(text) {
   } catch { return false; }
   finally { field.remove(); }
 }
-$('exportContacts').onclick = async () => {
+$('exportContacts').onclick = () => exportList(false);
+$('exportTimes').onclick = () => exportList(true);
+async function exportList(withTimes) {
   if (exportingContacts || !records.length) return;
-  const button = $('exportContacts');
   const status = $('exportStatus');
   const snapshot = records.slice();
   exportingContacts = true;
-  button.disabled = true;
+  $('exportTimes').disabled = $('exportContacts').disabled = true;
   status.textContent = '';
   try {
-    const text = contactsText(snapshot);
+    const text = contactsText(snapshot, withTimes);
     if (await copyContacts(text)) {
-      status.textContent = 'Copied ' + snapshot.length + ' contact' + (snapshot.length === 1 ? '' : 's') + ' to clipboard.';
+      status.textContent = withTimes
+        ? 'Copied names and signing times (UTC) for ' + snapshot.length + ' release' + (snapshot.length === 1 ? '.' : 's.')
+        : 'Copied ' + snapshot.length + ' contact' + (snapshot.length === 1 ? '' : 's') + ' to clipboard.';
     } else {
-      status.textContent = 'Clipboard unavailable. Select and copy the contact list manually.';
-      window.prompt('Copy names and emails:', text);
+      status.textContent = 'Clipboard unavailable. Select and copy the list manually.';
+      window.prompt(withTimes ? 'Copy names and signing times (UTC)' : 'Copy names and emails:', text);
     }
   } catch (error) {
-    status.textContent = 'Could not copy contacts: ' + error.message;
+    status.textContent = (withTimes ? 'Could not copy signing times. ' : 'Could not copy contacts: ') + error.message;
   } finally {
     exportingContacts = false;
-    button.disabled = !records.length;
+    $('exportTimes').disabled = $('exportContacts').disabled = !records.length;
   }
-};
+}
 $('backup').onclick=async()=>{try{const all=await store('readonly',s=>s.getAll());download(new Blob([JSON.stringify({version:1,records:all},null,2)],{type:'application/json'}),'field-release-backup-'+date()+'.json')}catch(e){alert(e.message)}};
-async function readiness(){try{if(!('serviceWorker'in navigator))throw Error('Service worker unavailable');await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready; if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));await database;const c=await caches.open('kidconcept-field-release-v17');const ok=(await Promise.all(['./index.html','./style.css','./app.js','./pdf.js','./manifest.webmanifest','./icon-192.svg','./icon-512.svg'].map(a=>c.match(a)))).every(Boolean);$('offline').textContent=ok?'● Offline ready · stored on this device':'Offline setup incomplete';}catch(e){$('offline').textContent='Offline setup failed: '+e.message}}
+async function readiness(){try{if(!('serviceWorker'in navigator))throw Error('Service worker unavailable');await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready; if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));await database;const c=await caches.open('kidconcept-field-release-v18');const ok=(await Promise.all(['./index.html','./style.css','./app.js','./pdf.js','./manifest.webmanifest','./icon-192.svg','./icon-512.svg'].map(a=>c.match(a)))).every(Boolean);$('offline').textContent=ok?'● Offline ready · stored on this device':'Offline setup incomplete';}catch(e){$('offline').textContent='Offline setup failed: '+e.message}}
 updateSigningAvailability();if(!productionReady())settings();
 readiness();
 let installPrompt;
